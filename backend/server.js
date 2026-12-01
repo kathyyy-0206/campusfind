@@ -249,6 +249,25 @@ app.put('/api/reports/:id', async (req, res) => {
   }
 });
 
+// Delete a report
+app.delete('/api/reports/:id', async (req, res) => {
+  try {
+    if (!/^[1-9][0-9]*$/.test(req.params.id)) {
+      return res.status(400).json({ error: 'Invalid report ID.' });
+    }
+    const result = await pool.query(
+      'DELETE FROM report WHERE report_id = $1 RETURNING report_id',
+      [Number(req.params.id)]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Report not found.' });
+    }
+    res.json({ deleted: result.rows[0].report_id });
+  } catch (err) {
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  }
+});
+
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
   console.log('Server running on port ' + PORT);
