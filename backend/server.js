@@ -147,6 +147,75 @@ app.get('/api/reports/:id', async (req, res) => {
   }
 });
 
+// Validate and clean report input (used by add and edit)
+function validateReport(body) {
+  const errors = {};
+  const isId = (v) => Number.isInteger(v) && v > 0;
+  const isDate = (v) =>
+    typeof v === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(v) &&
+    !Number.isNaN(Date.parse(v)) &&
+    new Date(v).toISOString().slice(0, 10) === v;
+
+  const data = {
+    user_id: Number(body.user_id),
+    item_id: Number(body.item_id),
+    location_id: Number(body.location_id),
+    report_type: body.report_type,
+    description: typeof body.description === 'string' ? body.description.trim() : '',
+    date_reported: body.date_reported,
+    date_lost_found: body.date_lost_found || null,
+    status: body.status,
+  };
+
+  if (!isId(data.user_id)) errors.user_id = 'Please choose who is reporting.';
+  if (!isId(data.item_id)) errors.item_id = 'Please choose an item.';
+  if (!isId(data.location_id)) errors.location_id = 'Please choose a location.';
+  if (!REPORT_TYPES.includes(data.report_type)) errors.report_type = 'Type must be Lost or Found.';
+  if (!REPORT_STATUSES.includes(data.status)) errors.status = 'Please choose a valid status.';
+  if (data.description.length < 5) errors.description = 'Description must be at least 5 characters.';
+  if (data.description.length > 255) errors.description = 'Description must be 255 characters or fewer.';
+  if (!isDate(data.date_reported)) errors.date_reported = 'Please enter a valid date.';
+  if (data.date_lost_found !== null && !isDate(data.date_lost_found)) {
+    errors.date_lost_found = 'Please enter a valid date.';
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  if (!errors.date_reported && data.date_reported > today) {
+    errors.date_reported = 'Date reported cannot be in the future.';
+  }
+  if (!errors.date_lost_found && data.date_lost_found && data.date_lost_found > data.date_reported) {
+    errors.date_lost_found = 'Date lost/found cannot be after the date reported.';
+  }
+
+  return { data, errors };
+}
+
+// Add a new report
+app.post('/api/reports', async (req, res) => {
+  try {
+    const { data, errors } = validateReport(req.body || {});
+    if (Object.keys(errors).length > 0) {
+      return res.status(400).json({ error: 'Please fix the highlighted fields.', fields: errors });
+    }
+    const result = await pool.query(
+      `INSERT INTO report
+         (user_id, item_id, location_id, report_type, description,
+          date_reported, date_lost_found, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       RETURNING report_id`,
+      [data.user_id, data.item_id, data.location_id, data.report_type,
+       data.description, data.date_reported, data.date_lost_found, data.status]
+    );
+    res.status(201).json({ report_id: result.rows[0].report_id });
+  } catch (err) {
+    if (err.code === '23503') {
+      return res.status(400).json({ error: 'Please fix the highlighted fields.',
+        fields: { user_id: 'Please check the user, item, and location you selected.' } });
+    }
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  }
+});
+
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
   console.log('Server running on port ' + PORT);
