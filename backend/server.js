@@ -216,6 +216,39 @@ app.post('/api/reports', async (req, res) => {
   }
 });
 
+// Update an existing report
+app.put('/api/reports/:id', async (req, res) => {
+  try {
+    if (!/^[1-9][0-9]*$/.test(req.params.id)) {
+      return res.status(400).json({ error: 'Invalid report ID.' });
+    }
+    const { data, errors } = validateReport(req.body || {});
+    if (Object.keys(errors).length > 0) {
+      return res.status(400).json({ error: 'Please fix the highlighted fields.', fields: errors });
+    }
+    const result = await pool.query(
+      `UPDATE report
+       SET user_id = $1, item_id = $2, location_id = $3, report_type = $4,
+           description = $5, date_reported = $6, date_lost_found = $7, status = $8
+       WHERE report_id = $9
+       RETURNING report_id`,
+      [data.user_id, data.item_id, data.location_id, data.report_type,
+       data.description, data.date_reported, data.date_lost_found, data.status,
+       Number(req.params.id)]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Report not found.' });
+    }
+    res.json({ report_id: result.rows[0].report_id });
+  } catch (err) {
+    if (err.code === '23503') {
+      return res.status(400).json({ error: 'Please fix the highlighted fields.',
+        fields: { user_id: 'Please check the user, item, and location you selected.' } });
+    }
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  }
+});
+
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
   console.log('Server running on port ' + PORT);
