@@ -3,6 +3,9 @@ const express = require('express');
 const cors = require('cors');
 const pool = require('./db');
 
+const REPORT_TYPES = ['Lost', 'Found'];
+const REPORT_STATUSES = ['Lost', 'Found', 'Claimed', 'Returned', 'Unclaimed'];
+
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -44,6 +47,69 @@ app.get('/api/locations', async (req, res) => {
   try {
     const result = await pool.query(
       'SELECT location_id, location_name FROM location ORDER BY location_name'
+    );
+    res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  }
+});
+
+// List reports, with optional search and filters
+app.get('/api/reports', async (req, res) => {
+  try {
+    const { search, type, status, location_id } = req.query;
+    const conditions = [];
+    const values = [];
+
+    if (search !== undefined && search !== '') {
+      if (typeof search !== 'string' || search.length > 100) {
+        return res.status(400).json({ error: 'Invalid search text.' });
+      }
+      values.push('%' + search + '%');
+      conditions.push(
+        '(r.description ILIKE $' + values.length + ' OR i.item_name ILIKE $' + values.length + ')'
+      );
+    }
+
+    if (type !== undefined && type !== '') {
+      if (!REPORT_TYPES.includes(type)) {
+        return res.status(400).json({ error: 'Invalid report type.' });
+      }
+      values.push(type);
+      conditions.push('r.report_type = $' + values.length);
+    }
+
+    if (status !== undefined && status !== '') {
+      if (!REPORT_STATUSES.includes(status)) {
+        return res.status(400).json({ error: 'Invalid status.' });
+      }
+      values.push(status);
+      conditions.push('r.status = $' + values.length);
+    }
+
+    if (location_id !== undefined && location_id !== '') {
+      if (!/^[1-9][0-9]*$/.test(location_id)) {
+        return res.status(400).json({ error: 'Invalid location.' });
+      }
+      values.push(Number(location_id));
+      conditions.push('r.location_id = $' + values.length);
+    }
+
+    const where = conditions.length ? 'WHERE ' + conditions.join(' AND ') : '';
+
+    const result = await pool.query(
+      `SELECT r.report_id, r.report_type, r.status, r.description,
+              r.date_reported, r.date_lost_found, r.photo,
+              u.name AS reported_by, i.item_name, c.category_name,
+              l.location_name
+       FROM report r
+       JOIN users u ON r.user_id = u.user_id
+       JOIN item i ON r.item_id = i.item_id
+       JOIN category c ON i.category_id = c.category_id
+       JOIN location l ON r.location_id = l.location_id
+       ${where}
+       ORDER BY r.date_reported DESC, r.report_id DESC`,
+      values
     );
     res.json(result.rows);
   } catch (err) {
