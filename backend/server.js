@@ -117,6 +117,36 @@ app.get('/api/reports', async (req, res) => {
   }
 });
 
+// Single report (detail view)
+app.get('/api/reports/:id', async (req, res) => {
+  try {
+    if (!/^[1-9][0-9]*$/.test(req.params.id)) {
+      return res.status(400).json({ error: 'Invalid report ID.' });
+    }
+    const result = await pool.query(
+      `SELECT r.report_id, r.user_id, r.item_id, r.location_id,
+              r.report_type, r.status, r.description,
+              r.date_reported, r.date_lost_found, r.photo,
+              u.name AS reported_by, u.user_type,
+              i.item_name, i.description AS item_description,
+              c.category_name, l.location_name
+       FROM report r
+       JOIN users u ON r.user_id = u.user_id
+       JOIN item i ON r.item_id = i.item_id
+       JOIN category c ON i.category_id = c.category_id
+       JOIN location l ON r.location_id = l.location_id
+       WHERE r.report_id = $1`,
+      [Number(req.params.id)]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Report not found.' });
+    }
+    res.json(result.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  }
+});
+
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
   console.log('Server running on port ' + PORT);
