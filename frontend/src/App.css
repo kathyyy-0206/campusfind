@@ -17,3 +17,25 @@
   border-radius: 8px;
   padding: 12px;
 }
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin: 16px 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field input,
+.field select,
+.filters button {
+  padding: 8px;
+  font-size: 1rem;
+  min-height: 40px;
+}
