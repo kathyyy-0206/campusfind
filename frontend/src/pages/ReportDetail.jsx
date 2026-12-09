@@ -1,12 +1,17 @@
-import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import '../App.css'
 
 function ReportDetail() {
   const { id } = useParams()
+  const navigate = useNavigate()
+  const dialogRef = useRef(null)
+
   const [report, setReport] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
 
   useEffect(() => {
     async function loadReport() {
@@ -29,10 +34,39 @@ function ReportDetail() {
     loadReport()
   }, [id])
 
+  function openDialog() {
+    setDeleteError('')
+    dialogRef.current.showModal()
+  }
+
+  function closeDialog() {
+    dialogRef.current.close()
+  }
+
+  async function confirmDelete() {
+    setDeleting(true)
+    setDeleteError('')
+    try {
+      const res = await fetch('/api/reports/' + encodeURIComponent(id), { method: 'DELETE' })
+      if (!res.ok) throw new Error('failed')
+      dialogRef.current.close()
+      navigate('/')
+    } catch {
+      setDeleteError('Could not delete this report. Please try again.')
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   return (
     <main className="container">
       <p><Link to="/">← Back to all reports</Link></p>
-{report && <p><Link to={'/reports/' + report.report_id + '/edit'}>Edit this report</Link></p>}
+      {report && (
+        <p className="detail-actions">
+          <Link to={'/reports/' + report.report_id + '/edit'}>Edit this report</Link>
+          <button type="button" className="danger" onClick={openDialog}>Delete this report</button>
+        </p>
+      )}
 
       {loading && <p>Loading report...</p>}
       {error && <p role="alert">{error}</p>}
@@ -53,6 +87,21 @@ function ReportDetail() {
           </dl>
         </article>
       )}
+
+      <dialog ref={dialogRef} aria-labelledby="delete-title" className="confirm-dialog">
+        <h2 id="delete-title">Delete this report?</h2>
+        <p>
+          {report ? 'The report for "' + report.item_name + '" will be permanently removed.' : ''}
+          {' '}This cannot be undone.
+        </p>
+        {deleteError && <p role="alert" className="error">{deleteError}</p>}
+        <div className="form-actions">
+          <button type="button" onClick={closeDialog} disabled={deleting}>Cancel</button>
+          <button type="button" className="danger" onClick={confirmDelete} disabled={deleting}>
+            {deleting ? 'Deleting...' : 'Yes, delete'}
+          </button>
+        </div>
+      </dialog>
     </main>
   )
 }
