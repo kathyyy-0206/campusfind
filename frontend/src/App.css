@@ -107,3 +107,8 @@ button.danger {
   border-radius: 8px;
   padding: 20px;
 }
+
+.detail-actions {
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
