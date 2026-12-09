@@ -54,3 +54,34 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+.report-form {
+  display: grid;
+  gap: 16px;
+  max-width: 560px;
+}
+
+.report-form select,
+.report-form input,
+.report-form textarea {
+  padding: 8px;
+  font-size: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.error {
+  color: #ff6b6b;
+  font-size: 0.9rem;
+}
+
+.form-actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.form-actions button {
+  padding: 10px 20px;
+  font-size: 1rem;
+}

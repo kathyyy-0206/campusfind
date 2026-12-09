@@ -32,6 +32,7 @@ function ReportDetail() {
   return (
     <main className="container">
       <p><Link to="/">← Back to all reports</Link></p>
+{report && <p><Link to={'/reports/' + report.report_id + '/edit'}>Edit this report</Link></p>}
 
       {loading && <p>Loading report...</p>}
       {error && <p role="alert">{error}</p>}

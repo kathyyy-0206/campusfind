@@ -65,6 +65,7 @@ function ReportList() {
     <main className="container">
       <h1>CampusFind</h1>
       <p>Lost and Found Management System</p>
+<p><Link to="/reports/new">+ Add a report</Link></p>
 
       <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
         <div className="field">
