@@ -144,7 +144,7 @@ function ReportForm() {
 
   return (
     <main className="container">
-      <p><Link to="/">← Back to all reports</Link></p>
+      <p><Link to="/" className="back-link">← Back to all reports</Link></p>
       <h1>{isEdit ? 'Edit report' : 'Add a report'}</h1>
 
       {formError && <p role="alert" className="error">{formError}</p>}
@@ -195,7 +195,7 @@ function ReportForm() {
 
         <div className="form-actions">
           <button type="submit" disabled={saving}>{saving ? 'Saving...' : (isEdit ? 'Save changes' : 'Add report')}</button>
-          <Link to={isEdit ? '/reports/' + id : '/'}>Cancel</Link>
+          <Link to={isEdit ? '/reports/' + id : '/'} className="btn-secondary">Cancel</Link>
         </div>
       </form>
     </main>

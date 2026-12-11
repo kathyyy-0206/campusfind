@@ -60,10 +60,10 @@ function ReportDetail() {
 
   return (
     <main className="container">
-      <p><Link to="/">← Back to all reports</Link></p>
+      <p><Link to="/" className="back-link">← Back to all reports</Link></p>
       {report && (
         <p className="detail-actions">
-          <Link to={'/reports/' + report.report_id + '/edit'}>Edit this report</Link>
+          <Link to={'/reports/' + report.report_id + '/edit'} className="btn-secondary">Edit this report</Link>
           <button type="button" className="danger" onClick={openDialog}>Delete this report</button>
         </p>
       )}
