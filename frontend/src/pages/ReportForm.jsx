@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import '../App.css'
 
 const TYPES = ['Lost', 'Found']
@@ -41,7 +41,10 @@ function ReportForm() {
   const isEdit = Boolean(id)
   const navigate = useNavigate()
 
-  const [values, setValues] = useState(EMPTY)
+  const [searchParams] = useSearchParams()
+  const presetType = ['Lost', 'Found'].includes(searchParams.get('type')) ? searchParams.get('type') : ''
+
+  const [values, setValues] = useState({ ...EMPTY, report_type: presetType })
   const [errors, setErrors] = useState({})
   const [users, setUsers] = useState([])
   const [items, setItems] = useState([])

@@ -137,8 +137,8 @@ function ReportList() {
   <h1 className="hero-title">Find what matters.<br /><span>Bring it back.</span></h1>
   <p className="hero-text">A centralized lost-and-found service connecting the Partido State University community.</p>
   <div className="hero-actions">
-    <Link to="/reports/new" className="hero-btn primary">+ Report lost item</Link>
-    <Link to="/reports/new" className="hero-btn light">Report found item</Link>
+   <Link to="/reports/new?type=Lost" className="hero-btn primary">+ Report lost item</Link>
+   <Link to="/reports/new?type=Found" className="hero-btn light">Report found item</Link>
   </div>
 </section>
 
@@ -156,7 +156,7 @@ function ReportList() {
           <h2>Browse reported items</h2>
           <p className="muted">Search recent items reported around campus.</p>
         </div>
-        <Link to="/reports/new" className="btn-primary">+ Add a report</Link>
+        
       </div>
 
       <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
