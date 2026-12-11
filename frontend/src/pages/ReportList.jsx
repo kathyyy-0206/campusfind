@@ -58,6 +58,8 @@ function ReportList() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
+  const [all, setAll] = useState([])
+
   const [search, setSearch] = useState('')
   const [type, setType] = useState('')
   const [status, setStatus] = useState('')
@@ -98,6 +100,19 @@ function ReportList() {
     loadReports()
   }, [search, type, status, locationId])
 
+  useEffect(() => {
+  async function loadAll() {
+    try {
+      const res = await fetch('/api/reports')
+      if (!res.ok) throw new Error('failed')
+      setAll(await res.json())
+    } catch {
+      setAll([])
+    }
+  }
+  loadAll()
+}, [])
+
   function clearFilters() {
     setSearch('')
     setType('')
@@ -108,12 +123,37 @@ function ReportList() {
   const lost = reports.filter((r) => r.report_type === 'Lost')
   const found = reports.filter((r) => r.report_type === 'Found')
 
+  const stats = [
+  { n: all.filter((r) => !['Returned', 'Claimed'].includes(r.status)).length, label: 'Active listings' },
+  { n: all.filter((r) => r.report_type === 'Lost').length, label: 'Lost reports' },
+  { n: all.filter((r) => r.report_type === 'Found').length, label: 'Found reports' },
+  { n: all.filter((r) => r.status === 'Returned').length, label: 'Returned items' },
+]
+
   return (
     <main className="container">
+      <section className="hero">
+  <p className="hero-eyebrow">Campus lost &amp; found</p>
+  <h1 className="hero-title">Find what matters.<br /><span>Bring it back.</span></h1>
+  <p className="hero-text">A centralized lost-and-found service connecting the Partido State University community.</p>
+  <div className="hero-actions">
+    <Link to="/reports/new" className="hero-btn primary">+ Report lost item</Link>
+    <Link to="/reports/new" className="hero-btn light">Report found item</Link>
+  </div>
+</section>
+
+<ul className="stats">
+  {stats.map((s) => (
+    <li key={s.label} className="stat-card">
+      <strong>{s.n}</strong>
+      <span>{s.label}</span>
+    </li>
+  ))}
+</ul>
       <div className="page-head">
         <div>
           <p className="eyebrow">Community listings</p>
-          <h1>Browse reported items</h1>
+          <h2>Browse reported items</h2>
           <p className="muted">Search recent items reported around campus.</p>
         </div>
         <Link to="/reports/new" className="btn-primary">+ Add a report</Link>
