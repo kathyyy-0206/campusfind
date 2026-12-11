@@ -72,21 +72,45 @@ function ReportDetail() {
       {error && <p role="alert">{error}</p>}
 
       {report && (
-        <article className="report-card">
-          <h1>{report.item_name}</h1>
-          <dl className="details">
-            <dt>Type</dt><dd>{report.report_type}</dd>
-            <dt>Status</dt><dd>{report.status}</dd>
-            <dt>Category</dt><dd>{report.category_name}</dd>
-            <dt>Location</dt><dd>{report.location_name}</dd>
-            <dt>Reported by</dt><dd>{report.reported_by} ({report.user_type})</dd>
-            <dt>Date reported</dt><dd>{report.date_reported}</dd>
-            <dt>Date lost/found</dt><dd>{report.date_lost_found || 'Not provided'}</dd>
-            <dt>Description</dt><dd>{report.description}</dd>
-            <dt>Item details</dt><dd>{report.item_description || 'None'}</dd>
-          </dl>
-        </article>
-      )}
+  <article className="detail-card">
+    <p className="eyebrow">Report details · #{report.report_id}</p>
+    <h1>{report.item_name}</h1>
+    <div className="tiles">
+      <div className="tile">
+        <span className="tile-label">Report type</span>
+        <span className={'badge type-' + report.report_type.toLowerCase()}>{report.report_type} item</span>
+      </div>
+      <div className="tile">
+        <span className="tile-label">Status</span>
+        <span className={'badge status-' + report.status.toLowerCase()}>{report.status}</span>
+      </div>
+      <div className="tile">
+        <span className="tile-label">Category</span>
+        <strong>{report.category_name}</strong>
+      </div>
+      <div className="tile">
+        <span className="tile-label">Location</span>
+        <strong>{report.location_name}</strong>
+      </div>
+      <div className="tile">
+        <span className="tile-label">Date lost / found</span>
+        <strong>{report.date_lost_found || 'Not provided'}</strong>
+      </div>
+      <div className="tile">
+        <span className="tile-label">Date reported</span>
+        <strong>{report.date_reported}</strong>
+      </div>
+      <div className="tile wide">
+        <span className="tile-label">Report description</span>
+        <span>{report.description}</span>
+      </div>
+      <div className="tile wide">
+        <span className="tile-label">Reported by</span>
+        <strong>{report.reported_by} ({report.user_type})</strong>
+      </div>
+    </div>
+  </article>
+)}
 
       <dialog ref={dialogRef} aria-labelledby="delete-title" className="confirm-dialog">
         <h2 id="delete-title">Delete this report?</h2>
